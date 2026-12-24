@@ -1,0 +1,33 @@
+name: clouds
+on:
+  schedule:
+    - cron: "23 */2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: clouds
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 前回の画像を取り出す
+        run: |
+          mkdir -p site
+          if git fetch --depth 1 origin gh-pages; then git archive FETCH_HEAD | tar -x -C site; fi
+      - name: 新しい画像を足す
+        run: python3 fetch_clouds.py site/clouds
+      - name: 公開用のブランチを置き換える（履歴は残さない）
+        run: |
+          cd site
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "雲の画像を更新"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
