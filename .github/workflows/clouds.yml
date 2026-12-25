@@ -21,12 +21,6 @@ jobs:
           if git fetch --depth 1 origin gh-pages; then git archive FETCH_HEAD | tar -x -C site; fi
       - name: 新しい画像を足す
         run: python3 fetch_clouds.py site/clouds
-      - name: サイバー攻撃のデータを更新（キーがあるときだけ）
-        if: always()
-        continue-on-error: true
-        env:
-          RADAR_TOKEN: ${{ secrets.RADAR_TOKEN }}
-        run: python3 fetch_attacks.py site/attacks
       - name: 公開用のブランチを置き換える（履歴は残さない）
         run: |
           cd site
